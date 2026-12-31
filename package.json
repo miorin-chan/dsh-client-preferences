@@ -26,6 +26,10 @@
     "./atlas": {
       "types": "./dist/atlas.d.ts",
       "default": "./dist/atlas.js"
+    },
+    "./profile": {
+      "types": "./dist/profile.d.ts",
+      "default": "./dist/profile.js"
     }
   },
   "files": [
