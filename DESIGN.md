@@ -5,9 +5,8 @@
 
 ## 要解决的问题
 
-工作区中有十余个客户端插件各自维护 `localStorage` 读写、跨标签页 `StorageEvent` 同步、
-存储受限时的异常隔离与内存态降级；其中接入 Atlas 设备偏好的插件（`dsh-atlas-profile`、`dsh-compact-topbar`、
-`dsh-session-list-toggle`、`dsh-watched-sessions`）还重复实现了
+工作区中有十余个客户端插件各自维护 `localStorage` 读写、跨标签页 `StorageEvent` 同步、存储受限时的异常隔离与内存态降级。
+接入 Atlas 设备偏好的插件还重复实现了
 `SavedPreference<T>`（`explicit` | `inherited` | `unavailable`）三态比较、
 写后回读校验、UI 与 Atlas 双订阅集合隔离及卸载后的失活围栏。
 
@@ -27,6 +26,21 @@
   卸载后拒绝读写与订阅）及 `atlasServiceName` / `createAtlasPreferenceService` / `provideAtlasPreferences`。
 - **不包含**：不包含草稿/笔记库/缓存等非偏好存储，不包含 React 控件，
   不改变消费插件已有的 `localStorage` 键名与编码格式；运行期零依赖，不依赖 `@deepseek-ai/*` 或 `node:*`。
+
+## 配置档偏好（`./profile`）
+
+同一配置档下，各客户端共享行为偏好，具体布局仍由各设备决定。
+`createProfilePreferences` 只管理单个原生表单内声明的标量字段。
+插件提供字段校验、默认值和旧键的读写规则。
+界面先回显合法旧值，等原生配置就绪且首次迁移结束后再采用默认视图。
+
+原生配置中的显式值（含显式默认值）和非默认继承值优先。
+对其余字段，迁移前再次核对旧值，按首次可写快照的版本号提交一次批量修改。
+并发冲突或保存失败时使用表单回读结果，保留旧值，不按新版本自动重试。
+只有原生显式值、生效值和旧值一致时才能清理对应旧字段。
+同一存储键中的设备字段和其他数据保持原样。
+
+后续修改通过原生写队列提交。界面订阅确认的快照，卸载后停止订阅和新写入。
 
 ## 成功标准
 

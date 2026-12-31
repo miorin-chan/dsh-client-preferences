@@ -1,7 +1,7 @@
 # @miorin/dsh-client-preferences
 
-Browser `localStorage` preference stores, cross-tab `StorageEvent` synchronization,
-and the Atlas `SavedPreference<T>` accessor bridge for DeepSeek Harness client plugins.
+Profile preferences, browser `localStorage` stores, cross-tab synchronization,
+and Atlas device preference accessors for DeepSeek Harness client plugins.
 
 See [DESIGN.md](DESIGN.md) for boundaries and invariants, or [README.zh.md](README.zh.md) for Chinese docs.
 
@@ -24,9 +24,33 @@ pnpm add -D @miorin/dsh-client-preferences
     `displayedSavedPreference`, `readStoredSavedPreference`, `atlasServiceName`, `createAtlasPreferenceService`,
     `provideAtlasPreferences`
   - Combined store + accessor: `createAtlasStoredPreference`
-- `@miorin/dsh-client-preferences`: re-exports both modules.
+- The main entry re-exports `storage` and `atlas`.
 
-## Usage
+## Profile preferences
+
+Declare volatile fields on the Host and inject `@deepseek-ai/dsh-client-ui-settings` on the client.
+Import the dedicated `profile` subpath and use one form per plugin entry.
+
+```ts
+import { createProfilePreferences } from '@miorin/dsh-client-preferences/profile'
+
+const form = ctx.configForms.get<{ visible: boolean }>('dsh-example')
+const display = createProfilePreferences(form, {
+  visible: {
+    defaultValue: true,
+    validate: (value): value is boolean => typeof value === 'boolean',
+  },
+})
+ctx.effect(() => () => display.dispose())
+```
+
+Subscribe with `getSnapshot` and `subscribe`.
+Wait for `isReady()` before initializing a temporary view.
+Check `isWritable()` before `set` or `update` and report a `false` result on the affected control.
+For upgrades, return `undefined` from `readLegacy` for missing or corrupt values.
+In `clearLegacy`, remove only the matching field after checking its value again.
+
+## Device preferences
 
 ```ts
 import {
