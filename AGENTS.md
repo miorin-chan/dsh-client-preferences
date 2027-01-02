@@ -23,4 +23,4 @@ Package-specific rules for `@miorin/dsh-client-preferences`, supplementing the e
 - Keep `dependencies` and `peerDependencies` absent, and keep `types: []` in `tsconfig.build.json`
   so `src/` uses only standard ES2023 and browser DOM APIs.
 - Published artifacts under `dist/` must not import or leak `@deepseek-ai/*` or `node:*`.
-- Run `npm run check` (`build`, `typecheck`, `test:unit`, and `build.mts --check`) and `npm pack --dry-run`.
+- Run `pnpm run check` (`build`, `typecheck`, `test:unit`, and `build.mts --check`) and `pnpm pack --dry-run`.

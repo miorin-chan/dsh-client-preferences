@@ -76,6 +76,6 @@ const prefs = createJsonPreferencesStore({
 ## Verify
 
 ```sh
-npm run check
-npm pack --dry-run
+pnpm run check
+pnpm pack --dry-run
 ```

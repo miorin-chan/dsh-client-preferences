@@ -73,6 +73,6 @@ const prefs = createJsonPreferencesStore({
 ## 验证
 
 ```sh
-npm run check
-npm pack --dry-run
+pnpm run check
+pnpm pack --dry-run
 ```
